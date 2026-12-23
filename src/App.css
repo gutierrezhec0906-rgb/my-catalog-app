@@ -336,6 +336,72 @@
 /* Count badge */
 .count-badge { font-size: 0.85rem; color: #888; }
 
+/* Select mode button */
+.btn-select {
+  padding: 8px 14px; border: 1px solid #ddd; background: white;
+  color: #555; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+  font-weight: 600; transition: all 0.2s;
+}
+.btn-select:hover { background: #f0f0f0; }
+.btn-select.active { background: #fff0f0; border-color: #cc1020; color: #cc1020; }
+
+/* Card selected state */
+.product-card.card-selected {
+  outline: 3px solid #cc1020;
+  outline-offset: 2px;
+}
+.product-card { position: relative; }
+
+/* Checkbox overlay on card */
+.card-checkbox {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  background: white;
+  border-radius: 4px;
+  padding: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.card-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #cc1020;
+  cursor: pointer;
+  display: block;
+}
+
+/* Floating delete bar */
+.select-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  color: white;
+  border-radius: 50px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  z-index: 150;
+  white-space: nowrap;
+}
+.select-bar-count { font-size: 0.9rem; font-weight: 600; }
+.select-bar-all {
+  background: rgba(255,255,255,0.15); border: none; color: white;
+  padding: 6px 14px; border-radius: 50px; cursor: pointer;
+  font-size: 0.82rem; font-weight: 600; transition: background 0.2s;
+}
+.select-bar-all:hover { background: rgba(255,255,255,0.25); }
+.select-bar-delete {
+  background: #cc1020; border: none; color: white;
+  padding: 6px 16px; border-radius: 50px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 700; transition: background 0.2s;
+}
+.select-bar-delete:hover { background: #a50d1a; }
+
 /* Image carousel */
 .carousel {
   position: relative;

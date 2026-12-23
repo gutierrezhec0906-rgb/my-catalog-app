@@ -409,6 +409,8 @@ export default function App() {
   const [showLead, setShowLead]       = useState(!localStorage.getItem(LEAD_STORAGE_KEY));
   const [isAdmin, setIsAdmin]         = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [selectMode, setSelectMode]   = useState(false);
+  const [selected, setSelected]       = useState(new Set());
 
   // Subscribe to Firestore in real time
   useEffect(() => {
@@ -471,6 +473,29 @@ export default function App() {
     }
   };
 
+  const handleDeleteSelected = async () => {
+    if (selected.size === 0) return;
+    if (!window.confirm(`¿Eliminar ${selected.size} producto${selected.size > 1 ? 's' : ''} seleccionado${selected.size > 1 ? 's' : ''}?`)) return;
+    try {
+      await Promise.all([...selected].map(id => deleteDoc(doc(db, 'products', id))));
+    } catch (e) {
+      console.error(e);
+      alert('Error al eliminar. Intenta de nuevo.');
+    }
+    setSelected(new Set());
+    setSelectMode(false);
+  };
+
+  const toggleSelect = (id) => {
+    setSelected(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const exitSelectMode = () => { setSelectMode(false); setSelected(new Set()); };
+
   return (
     <div className="app">
       <header className="header">
@@ -495,7 +520,11 @@ export default function App() {
           {isAdmin ? (
             <>
               <button className="btn-add" onClick={() => setModal({ type: 'add' })}>+ Agregar</button>
-              <button className="btn-admin-logout" onClick={() => setIsAdmin(false)}>🔓 Salir</button>
+              <button
+                className={`btn-select ${selectMode ? 'active' : ''}`}
+                onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)}
+              >{selectMode ? '✕ Cancelar' : '☑ Seleccionar'}</button>
+              <button className="btn-admin-logout" onClick={() => { setIsAdmin(false); exitSelectMode(); }}>🔓 Salir</button>
             </>
           ) : (
             <button className="btn-admin-login" onClick={() => setShowAdminLogin(true)}>🔐</button>
@@ -525,25 +554,49 @@ export default function App() {
       ) : (
         <div className="catalog-grid">
           {filtered.map(p => (
-            <div className="product-card" key={p.id}>
-              <div onClick={() => setModal({ type: 'view', product: p })}>
+            <div
+              className={`product-card ${selectMode && selected.has(p.id) ? 'card-selected' : ''}`}
+              key={p.id}
+              onClick={selectMode ? () => toggleSelect(p.id) : undefined}
+            >
+              {selectMode && (
+                <div className="card-checkbox">
+                  <input type="checkbox" readOnly checked={selected.has(p.id)} />
+                </div>
+              )}
+              <div onClick={selectMode ? undefined : () => setModal({ type: 'view', product: p })}>
                 <ImageCarousel images={p.images} alt={p.name} height={220} borderRadius="12px 12px 0 0" />
               </div>
-              <div className="card-body" onClick={() => setModal({ type: 'view', product: p })}>
+              <div className="card-body" onClick={selectMode ? undefined : () => setModal({ type: 'view', product: p })}>
                 <div className="card-category">{p.category}</div>
                 <div className="card-name">{p.name}</div>
                 <div className="card-price">${Number(p.price).toFixed(2)}</div>
                 <div className="card-moq">MOQ: <span>{p.moq} unidades</span></div>
               </div>
-              <div className="card-footer">
-                <button className="btn-view" onClick={() => setModal({ type: 'view', product: p })}>Ver Detalles</button>
-                {isAdmin && <>
-                  <button className="btn-edit" onClick={() => setModal({ type: 'edit', product: p })}>✏️</button>
-                  <button className="btn-delete" onClick={() => handleDelete(p.id)}>🗑️</button>
-                </>}
-              </div>
+              {!selectMode && (
+                <div className="card-footer">
+                  <button className="btn-view" onClick={() => setModal({ type: 'view', product: p })}>Ver Detalles</button>
+                  {isAdmin && <>
+                    <button className="btn-edit" onClick={() => setModal({ type: 'edit', product: p })}>✏️</button>
+                    <button className="btn-delete" onClick={() => handleDelete(p.id)}>🗑️</button>
+                  </>}
+                </div>
+              )}
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Floating delete bar */}
+      {selectMode && selected.size > 0 && (
+        <div className="select-bar">
+          <span className="select-bar-count">{selected.size} seleccionado{selected.size > 1 ? 's' : ''}</span>
+          <button className="select-bar-all" onClick={() => setSelected(new Set(filtered.map(p => p.id)))}>
+            Seleccionar todos
+          </button>
+          <button className="select-bar-delete" onClick={handleDeleteSelected}>
+            🗑️ Eliminar {selected.size}
+          </button>
         </div>
       )}
 
